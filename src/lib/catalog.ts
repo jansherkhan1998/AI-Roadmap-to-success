@@ -9,3 +9,7 @@ export const TESCO: Exam = { id: 'tesco-etea', name: 'TESCO Paid Internship (ETE
  { id: 'current-affairs', name: 'Current Affairs', weight: 5, topics: ['Pakistan energy sector updates 2025–2026', 'Major global and national events'] }
 ], defaultPattern: { questionCount: 100, durationMinutes: 120, negativeMarking: 0, weights: { 'electrical-electronics':70, 'information-technology':10, 'pakistan-studies':5, 'general-knowledge':5, 'islamic-studies':5, 'current-affairs':5 } } };
 export const STARTER_EXAMS: Exam[] = [TESCO, { id: 'mdcat', name: 'MDCAT', provider: 'PMDC', description: 'Configure the latest official pattern before taking a mock test.', subjects: [], defaultPattern: null }, { id: 'ecat', name: 'ECAT', description: 'Configure the pattern for the selected ECAT authority.', subjects: [], defaultPattern: null }, { id: 'custom', name: 'Custom Entrance Test', subjects: [], defaultPattern: null }];
+
+import {collection,getDocs} from 'firebase/firestore';
+import {db} from './firebase';
+export async function getExamCatalog():Promise<Exam[]>{const snap=await getDocs(collection(db,'exams'));if(snap.empty)return STARTER_EXAMS;return snap.docs.map(d=>({id:d.id,...d.data()} as Exam));}
