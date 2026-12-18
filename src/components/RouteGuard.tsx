@@ -1,3 +1,34 @@
 'use client';
-import{useEffect}from'react';import{usePathname,useRouter}from'next/navigation';import{useAuth}from'@/components/AuthProvider';
-export default function RouteGuard({children}:{children:React.ReactNode}){const{user,loading}=useAuth();const path=usePathname();const router=useRouter();const open=['/login','/signup','/setup'];useEffect(()=>{if(loading)return;if(!user&&!open.includes(path))router.replace('/login');else if(user&&(path==='/login'||path==='/signup'))router.replace('/dashboard')},[user,loading,path,router]);if(loading||(!user&&!open.includes(path)))return <div className="grid min-h-screen place-items-center text-sm text-slate-500">Loading your workspace…</div>;return <>{children}</>}
+
+import { useEffect } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useAuth } from '@/components/AuthProvider';
+
+const OPEN_ROUTES = ['/login', '/signup', '/setup'];
+
+export default function RouteGuard({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  const path = usePathname();
+  const router = useRouter();
+  const isOpenRoute = OPEN_ROUTES.includes(path);
+
+  useEffect(() => {
+    if (loading) return;
+
+    if (!user && !isOpenRoute) {
+      router.replace('/login');
+    } else if (user && (path === '/login' || path === '/signup')) {
+      router.replace('/dashboard');
+    }
+  }, [user, loading, isOpenRoute, path, router]);
+
+  if (loading || (!user && !isOpenRoute)) {
+    return (
+      <div className="grid min-h-screen place-items-center text-sm text-slate-500">
+        Loading your workspace…
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
