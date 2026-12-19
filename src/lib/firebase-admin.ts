@@ -15,7 +15,7 @@ export function getAdminApp() {
 }
 
 export async function requireUser(authorization: string | null) {
-  const token = authorization?.replace(/^Bearer\\s+/i, '');
+  const token = authorization?.replace(/^Bearer\s+/i, '');
   if (!token) throw new Error('UNAUTHENTICATED');
   return getAuth(getAdminApp()).verifyIdToken(token);
 }
