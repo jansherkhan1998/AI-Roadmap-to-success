@@ -1,10 +1,10 @@
 # Product Requirements Document (PRD)
 
-## PrepPilot — AI Exam Preparation Platform
+## Roadmap to Success — AI Exam Preparation Platform
 
 | Document field | Value |
 |---|---|
-| Product | PrepPilot (repository/project: AI Roadmap to Success) |
+| Product | Roadmap to Success (repository/project: AI Roadmap to Success) |
 | Document | Product Requirements Document |
 | Version | 1.0 |
 | Status | Initial product baseline |
@@ -20,7 +20,7 @@
 
 ## 1. Executive summary
 
-PrepPilot is a mobile-first, AI-assisted exam preparation platform. It helps learners prepare for multiple competitive, university-entry, and professional examinations through a personalized study experience.
+Roadmap to Success is a mobile-first, AI-assisted exam preparation platform. It helps learners prepare for multiple competitive, university-entry, and professional examinations through a personalized study experience.
 
 A learner can create an account, choose a target exam and exam date, set a daily MCQ goal, access exam-related study materials, practise questions, take timed mock examinations, review mistakes, monitor performance, and receive an AI-generated study roadmap.
 
@@ -39,7 +39,7 @@ Exam candidates commonly prepare using disconnected resources: books, PDFs, webs
 - Measure progress against a target examination and date.
 - Turn performance data into a realistic study plan.
 
-PrepPilot aims to bring these activities into one learner-focused application and use AI to make preparation more structured and adaptive.
+Roadmap to Success aims to bring these activities into one learner-focused application and use AI to make preparation more structured and adaptive.
 
 ## 3. Product vision and value proposition
 
