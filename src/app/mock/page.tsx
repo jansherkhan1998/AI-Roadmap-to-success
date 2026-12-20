@@ -5,7 +5,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { auth, db } from '@/lib/firebase';
 import { getExamCatalog, type Exam } from '@/lib/catalog';
 
-type Question = { id: string; examId: string; subjectId: string; subjectName?: string; prompt: string; options: string[]; answerIndex?: number; explanation?: string };
+type Question = { id: string; examId: string; subjectId: string; subjectName?: string; prompt: string; options: string[]; answerIndex?: number; explanation?: string; selected?: number | null; correct?: boolean };
 type GradingResult = { correct: number; wrong: number; blank: number; score: number; accuracy: number; results: (Question & { answerIndex: number; selected: number | null; correct: boolean })[] };
 
 export default function Mock() {
