@@ -6,7 +6,8 @@ service cloud.firestore {
   match /exams/{id} { allow read: if signedIn(); allow write: if false; }
   match /subjects/{id} { allow read: if signedIn(); allow write: if false; }
   match /studyMaterials/{id} { allow read: if signedIn(); allow write: if false; }
-  match /questions/{id} { allow read: if signedIn(); allow write: if false; }
+  // Correct answers must only be read by trusted server code (Firebase Admin SDK).
+  match /questions/{id} { allow read, write: if false; }
   match /users/{uid} {
    allow read, create, update, delete: if owner(uid);
    match /{subcollection}/{docId} { allow read, create, update, delete: if owner(uid) && subcollection in ['attempts','mistakes','materialProgress']; }

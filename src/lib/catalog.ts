@@ -10,6 +10,21 @@ export const TESCO: Exam = { id: 'tesco-etea', name: 'TESCO Paid Internship (ETE
 ], defaultPattern: { questionCount: 100, durationMinutes: 120, negativeMarking: 0, weights: { 'electrical-electronics':70, 'information-technology':10, 'pakistan-studies':5, 'general-knowledge':5, 'islamic-studies':5, 'current-affairs':5 } } };
 export const STARTER_EXAMS: Exam[] = [TESCO, { id: 'mdcat', name: 'MDCAT', provider: 'PMDC', description: 'Configure the latest official pattern before taking a mock test.', subjects: [], defaultPattern: null }, { id: 'ecat', name: 'ECAT', description: 'Configure the pattern for the selected ECAT authority.', subjects: [], defaultPattern: null }, { id: 'custom', name: 'Custom Entrance Test', subjects: [], defaultPattern: null }];
 
-import {collection,getDocs} from 'firebase/firestore';
-import {db} from './firebase';
-export async function getExamCatalog():Promise<Exam[]>{const snap=await getDocs(collection(db,'exams'));if(snap.empty)return STARTER_EXAMS;return snap.docs.map(d=>({id:d.id,...d.data()} as Exam));}
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from './firebase';
+
+// Keep onboarding usable when the catalog has not yet been seeded or Firebase
+// temporarily rejects the read. The UI can still offer the built-in starter exams.
+export async function getExamCatalog(): Promise<Exam[]> {
+  try {
+    const snap = await getDocs(collection(db, 'exams'));
+    if (snap.empty) return STARTER_EXAMS;
+    const remote = snap.docs.map((d) => ({ id: d.id, ...d.data() } as Exam));
+    const byId = new Map(remote.map((exam) => [exam.id, exam]));
+    return STARTER_EXAMS.map((starter) => byId.get(starter.id) || starter)
+      .concat(remote.filter((exam) => !STARTER_EXAMS.some((starter) => starter.id === exam.id)));
+  } catch (error) {
+    console.error('Exam catalog could not be loaded; using starter catalog.', error);
+    return STARTER_EXAMS;
+  }
+}
