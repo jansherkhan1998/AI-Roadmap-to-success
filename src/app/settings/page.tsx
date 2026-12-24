@@ -258,6 +258,10 @@ export default function Settings() {
         </div>
       </section>
 
+      <div className="flex justify-end">
+        <button type="button" className="btn w-full sm:w-auto" onClick={() => void save()} disabled={saving}>{saving ? 'Saving…' : 'Save settings'}</button>
+      </div>
+
       <section className="card space-y-3">
         <div><h2 className="font-semibold">Appearance</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Choose how Roadmap to Success looks on this device.</p></div>
         <div className="grid grid-cols-3 gap-2">
@@ -289,10 +293,6 @@ export default function Settings() {
           <button type="button" onClick={() => { setDeleteOpen(true); setDeleteConfirmation(''); setDeletePassword(''); }} className="mt-3 rounded-xl border border-red-300 px-4 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950/40">Delete my account</button>
         </div>
       </section>
-
-      <div className="sticky bottom-20 z-10 flex justify-end rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 md:bottom-4">
-        <button type="button" className="btn w-full sm:w-auto" onClick={() => void save()} disabled={saving}>{saving ? 'Saving…' : 'Save settings'}</button>
-      </div>
 
       {deleteOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 sm:items-center sm:p-4" role="presentation">
