@@ -68,16 +68,15 @@ export default function Settings() {
     const saved = (localStorage.getItem('theme') || 'light') as Theme;
     const initial = ['light', 'dark', 'system'].includes(saved) ? saved : 'light';
     setTheme(initial);
-    applyTheme(initial);
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = () => { if (initial === 'system') applyTheme('system'); };
-    media.addEventListener?.('change', onChange);
-    return () => media.removeEventListener?.('change', onChange);
   }, []);
 
   useEffect(() => {
     applyTheme(theme);
     localStorage.setItem('theme', theme);
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => { if (theme === 'system') applyTheme('system'); };
+    media.addEventListener?.('change', onChange);
+    return () => media.removeEventListener?.('change', onChange);
   }, [theme]);
 
   useEffect(() => {
@@ -275,7 +274,9 @@ export default function Settings() {
         <div><h2 className="font-semibold">Account security</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Keep access to your account secure.</p></div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div><p className="text-sm font-medium">Password</p><p className="text-xs text-slate-500 dark:text-slate-400">Receive a secure password reset link by email.</p></div>
-          <button type="button" className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:hover:bg-slate-800" onClick={() => void sendResetEmail()} disabled={resettingPassword}>{resettingPassword ? 'Sending…' : 'Reset password'}</button>
+          {user?.providerData.some((item) => item.providerId === 'password') ? (
+            <button type="button" className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:hover:bg-slate-800" onClick={() => void sendResetEmail()} disabled={resettingPassword}>{resettingPassword ? 'Sending…' : 'Reset password'}</button>
+          ) : <span className="text-xs text-slate-500 dark:text-slate-400">Password is managed by your sign-in provider.</span>}
         </div>
       </section>
 
