@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mcqResponseSchema, roadmapPlanSchema } from './ai-schemas';
+import { mcqResponseSchema, patternProposalContentSchema, roadmapPlanSchema } from './ai-schemas';
 
 describe('AI output schemas', () => {
   it('rejects duplicate or incomplete MCQs', () => {
