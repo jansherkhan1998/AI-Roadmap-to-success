@@ -12,9 +12,12 @@ type Question = { id: string; examId: string; subjectId: string; subjectName?: s
 type GradingResult = { correct: number; wrong: number; blank: number; score: number; accuracy: number; results: Array<Question & { answerIndex: number; selected: number | null; correct: boolean }> };
 type Session = { sessionId: string; examId: string; status: string; endsAtMs: number; patternSnapshot: PatternSnapshot };
 type Proposal = {
-  id: string; examName: string; cycle: string; questionCount: number; durationMinutes: number; negativeMarking: number;
-  weights: Record<string, number>; sources: Array<{ title: string; url: string; officialDomain: boolean }>;
-  confidence: number; officialSourceVerified: boolean; sourceNotes?: string;
+  id: string; examName: string; cycle: string | null; effectiveDate: string | null;
+  questionCount: number | null; durationMinutes: number | null; correctMarks: number | null;
+  negativeMarking: number | null; unansweredPolicy: 'zero' | 'penalty' | null; unansweredPenalty: number | null;
+  weights: Record<string, number>; sources: Array<{ title: string; url: string; officialDomain: boolean; publishedDate?: string | null }>;
+  confidence: number; officialSourceVerified: boolean; hasOfficialSource: boolean; sourceNotes?: string;
+  retrievedAtIso: string; complete: boolean;
 };
 
 const STORAGE_KEY = 'active-mock-session-id';
@@ -26,7 +29,12 @@ export default function Mock() {
   const [count, setCount] = useState(100);
   const [minutes, setMinutes] = useState(120);
   const [negative, setNegative] = useState(0);
+  const [correctMarks, setCorrectMarks] = useState(1);
+  const [unansweredPolicy, setUnansweredPolicy] = useState<'zero' | 'penalty'>('zero');
+  const [unansweredPenalty, setUnansweredPenalty] = useState(0);
   const [weights, setWeights] = useState<Record<string, number>>({});
+  const [acceptedPattern, setAcceptedPattern] = useState<PatternSnapshot | null>(null);
+  const answerRevision = useRef(0);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [session, setSession] = useState<Session | null>(null);
@@ -83,8 +91,12 @@ export default function Mock() {
     const pattern = selected.defaultPattern;
     setCount(pattern?.questionCount || 30);
     setMinutes(pattern?.durationMinutes || 40);
-    setNegative(pattern?.negativeMarking || 0);
+    setNegative(pattern?.negativeMarking ?? 0);
+    setCorrectMarks(pattern?.correctMarks ?? 1);
+    setUnansweredPolicy(pattern?.unansweredPolicy ?? 'zero');
+    setUnansweredPenalty(pattern?.unansweredPenalty ?? 0);
     setWeights(pattern ? { ...pattern.weights } : {});
+    setAcceptedPattern(null);
     setProposal(null); setMessage(''); setError('');
   }
 
