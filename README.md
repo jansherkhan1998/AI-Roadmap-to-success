@@ -28,6 +28,10 @@ The learner-facing product has two separate top-level preparation categories. En
 
 The initial named tests above reflect the agreed product scope. The catalogue can expand, but each added test must be a distinct entry with its own verified syllabus and pattern. This list does not claim that every test already has complete verified content.
 
+## AI-assisted pattern discovery and customization
+
+For each exam, learners will be able to request an AI-assisted lookup of the latest available pattern, review the extracted details and source evidence, and explicitly confirm whether it is correct before applying it. If it is incorrect, they can reject it, edit/customize their own configuration, or retry the lookup. Groq structures and explains retrieved evidence; a separate server-side search/retrieval step is required because the language model alone is not a live web-search source. Learner confirmation does not make an unsupported pattern official: source verification status remains visible. Custom settings do not overwrite shared exam defaults, and each mock attempt retains the exact configuration version used.
+
 ## Technology stack
 
 - Next.js App Router, React, TypeScript
