@@ -49,6 +49,7 @@ export async function GET(request: NextRequest) {
       },
       questions: loaded.map(({ id, data }) => publicQuestion(id, data)),
       result: session.result || null,
+      answers: session.answers || {},
     });
   } catch (error) {
     if (error instanceof PublicError) return NextResponse.json({ error: error.message }, { status: error.status });
@@ -57,9 +58,11 @@ export async function GET(request: NextRequest) {
   }
 }
 
+const answersSchema = z.record(z.string().min(1).max(150), z.number().int().min(0).max(20));
 const bodySchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('start'), examId: z.string().min(1).max(100) }),
-  z.object({ action: z.literal('submit'), sessionId: z.string().min(1).max(150), answers: z.record(z.string(), z.number().int()) }),
+  z.object({ action: z.literal('save'), sessionId: z.string().min(1).max(150), answers: answersSchema, revision: z.number().int().nonnegative() }),
+  z.object({ action: z.literal('submit'), sessionId: z.string().min(1).max(150), answers: answersSchema }),
 ]);
 
 export async function POST(request: NextRequest) {
@@ -87,7 +90,8 @@ export async function POST(request: NextRequest) {
       const patternSnapshot = JSON.parse(JSON.stringify(active));
       await sessionRef.set({
         ownerUid: user.uid, examId: body.examId, questionIds: selected.map((question) => question.id),
-        patternSnapshot, status: 'active', startedAt: FieldValue.serverTimestamp(), endsAtMs: now + config.durationMinutes * 60_000,
+        patternSnapshot, status: 'active', answers: {},
+        startedAt: FieldValue.serverTimestamp(), endsAtMs: now + config.durationMinutes * 60_000,
       });
       return NextResponse.json({
         session: { sessionId: sessionRef.id, examId: body.examId, status: 'active', endsAtMs: now + config.durationMinutes * 60_000, patternSnapshot },
@@ -96,31 +100,67 @@ export async function POST(request: NextRequest) {
     }
 
     const sessionRef = db.collection('mockSessions').doc(body.sessionId);
-    const sessionSnapshot = await sessionRef.get();
-    if (!sessionSnapshot.exists || sessionSnapshot.data()?.ownerUid !== user.uid) throw new PublicError('Mock session not found.', 404);
-    const session = sessionSnapshot.data()!;
-    if (session.status === 'submitted' && session.result) return NextResponse.json({ result: session.result, saved: true });
-    if (session.status !== 'active') throw new PublicError('This mock session can no longer be submitted.', 409);
 
-    const loaded = await loadQuestions(db, session.questionIds, session.examId);
-    const config = parsePatternInput(session.patternSnapshot);
-    const result = scoreAnswers(loaded.map(({ id, data }) => ({ id, ...data })), body.answers, config);
-    const batch = db.batch();
-    const attemptRef = db.collection('users').doc(user.uid).collection('attempts').doc(`mock-${body.sessionId}`);
-    batch.set(attemptRef, {
-      examId: session.examId, mode: 'mock', questionCount: result.questionCount, answeredCount: result.answeredCount,
-      correct: result.correct, wrong: result.wrong, blank: result.blank, score: result.score, maxScore: result.maxScore,
-      accuracy: result.accuracy, negativeMarking: config.negativeMarking,
-      patternSnapshot: JSON.parse(JSON.stringify(session.patternSnapshot)),
-      submittedAfterTime: Date.now() > Number(session.endsAtMs), createdAt: FieldValue.serverTimestamp(),
-    });
-    for (const row of result.results.filter((item) => item.selected !== null && !item.correct)) {
-      const ref = db.collection('users').doc(user.uid).collection('mistakes').doc(row.id);
-      batch.set(ref, { ...row, questionId: row.id, examId: session.examId, source: 'question-bank', updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    if (body.action === 'save') {
+      const saved = await db.runTransaction(async (transaction) => {
+        const snapshot = await transaction.get(sessionRef);
+        if (!snapshot.exists || snapshot.data()?.ownerUid !== user.uid) throw new PublicError('Mock session not found.', 404);
+        const session = snapshot.data()!;
+        if (session.status !== 'active') throw new PublicError('This mock session is no longer active.', 409);
+        if (Date.now() >= Number(session.endsAtMs)) throw new PublicError('Time has expired. Your previously saved answers will be submitted.', 409);
+        if (body.revision >= Number(session.answerRevision || 0)) {
+          transaction.update(sessionRef, { answers: body.answers, answerRevision: body.revision, lastAnswerSavedAt: FieldValue.serverTimestamp() });
+        }
+        return true;
+      });
+      return NextResponse.json({ saved });
     }
-    batch.update(sessionRef, { status: 'submitted', submittedAt: FieldValue.serverTimestamp(), result, resultCorrect: result.correct });
-    await batch.commit();
-    return NextResponse.json({ result, saved: true });
+
+    // Submission is finalized atomically. Concurrent/repeated requests observe
+    // the first committed result instead of grading or writing a second attempt.
+    const finalized = await db.runTransaction(async (transaction) => {
+      const sessionSnapshot = await transaction.get(sessionRef);
+      if (!sessionSnapshot.exists || sessionSnapshot.data()?.ownerUid !== user.uid) throw new PublicError('Mock session not found.', 404);
+      const session = sessionSnapshot.data()!;
+      if (session.status === 'submitted' && session.result) return { result: session.result, expired: session.finalizationReason === 'timeout' };
+      if (session.status !== 'active') throw new PublicError('This mock session can no longer be submitted.', 409);
+
+      const expired = Date.now() >= Number(session.endsAtMs);
+      const answers = expired ? (session.answers || {}) : body.answers;
+      const questionIds: string[] = Array.isArray(session.questionIds) ? session.questionIds : [];
+      const questionRefs = questionIds.map((id) => db.collection('questions').doc(id));
+      const questionSnapshots = await transaction.getAll(...questionRefs);
+      const loaded = questionSnapshots.map((snapshot, index) => {
+        const data = snapshot.data() as BankQuestion | undefined;
+        if (!snapshot.exists || !data || !validBankQuestion(data) || data.examId !== session.examId) {
+          throw new PublicError('One or more exam questions are no longer available.', 409);
+        }
+        return { id: questionIds[index], data };
+      });
+      const config = parsePatternInput(session.patternSnapshot);
+      const result = scoreAnswers(loaded.map(({ id, data }) => ({ id, ...data })), answers, config);
+      const attemptRef = db.collection('users').doc(user.uid).collection('attempts').doc(`mock-${body.sessionId}`);
+
+      transaction.set(attemptRef, {
+        examId: session.examId, mode: 'mock', questionCount: result.questionCount, answeredCount: result.answeredCount,
+        correct: result.correct, wrong: result.wrong, blank: result.blank, score: result.score, maxScore: result.maxScore,
+        accuracy: result.accuracy, negativeMarking: config.negativeMarking,
+        patternSnapshot: JSON.parse(JSON.stringify(session.patternSnapshot)),
+        finalizationReason: expired ? 'timeout' : 'learner-submit',
+        createdAt: FieldValue.serverTimestamp(),
+      });
+      for (const row of result.results.filter((item) => item.selected !== null && !item.correct)) {
+        const ref = db.collection('users').doc(user.uid).collection('mistakes').doc(row.id);
+        transaction.set(ref, { ...row, questionId: row.id, examId: session.examId, source: 'question-bank', updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      }
+      transaction.update(sessionRef, {
+        status: 'submitted', submittedAt: FieldValue.serverTimestamp(), result,
+        resultCorrect: result.correct, finalizationReason: expired ? 'timeout' : 'learner-submit',
+      });
+      return { result, expired };
+    });
+
+    return NextResponse.json({ result: finalized.result, saved: true, expired: finalized.expired });
   } catch (error) {
     if (error instanceof PublicError) return NextResponse.json({ error: error.message }, { status: error.status });
     const message = error instanceof Error ? error.message : '';
