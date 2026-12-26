@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { useAuth } from '@/components/AuthProvider';
 import { auth, db } from '@/lib/firebase';
@@ -205,7 +205,7 @@ export default function Mock() {
       const token = await auth.currentUser.getIdToken();
       const response = await fetch('/api/mock', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ action: 'save', sessionId: session.sessionId, answers: nextAnswers, revision: Date.now() }),
+        body: JSON.stringify({ action: 'save', sessionId: session.sessionId, answers: nextAnswers, revision: (answerRevision.current = Math.max(Date.now(), answerRevision.current + 1)) }),
       });
       if (response.status === 409) { void submit(true); return; }
       if (!response.ok) throw new Error('Your latest answer could not be saved. Check your connection.');
