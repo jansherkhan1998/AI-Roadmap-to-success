@@ -10,25 +10,23 @@ A mobile-first platform for preparing for Pakistan's university-entry, medical, 
 - [Product Requirements Document](PRD.md) — product goals, scope, user journeys, functional requirements, release criteria.
 - [Software Requirements Specification](SRS.md) — detailed functional, interface, data, security, and verification requirements.
 
-## Supported examination scope
+## Preparation categories and initial test catalogue
 
-The product is intended to support multiple Pakistan examinations, not only TESCO. Initial catalogue priorities include:
+The learner-facing product has two separate top-level preparation categories. Entrance examinations and job/recruitment examinations must not be mixed together.
 
-- **University entry:** NUST NET, FAST-NUCES admission test, GIKI admission test, PIEAS admission test, NTS NAT, and other university-specific entry tests.
-- **Medical and dental:** MDCAT, NUMS, KMU-CAT and other relevant provincial/university admission tests.
-- **Engineering:** ETEA Engineering admission test for KPK, ECAT/UET admission tests, and other engineering university entry tests.
-- **Recruitment and public-sector tests:** TESCO Paid Internship (ETEA), other ETEA recruitment tests, KPPSC and other public-sector tests where the user selects them.
+### 1. Entrance Test Preparation
 
-This is an expandable catalogue, not a claim that every exam already has a complete verified question bank.
+- **University admission:** NUST NET; FAST-NUCES admission test; GIKI admission test; PIEAS admission test; NTS NAT; other university-specific entry tests.
+- **Medical and dental admission:** MDCAT; NUMS; KMU-CAT; other relevant provincial/university medical and dental admission tests.
+- **Engineering admission:** ETEA Engineering (KPK); ECAT/UET; other engineering university entry tests.
 
-### Exam pattern and content rules
+### 2. Job & Recruitment Test Preparation
 
-- Keep **TESCO Paid Internship (ETEA recruitment test)** distinct from **ETEA Engineering admission test**. They are different examinations and must have separate catalogue IDs, subjects, content, timing, and scoring.
-- The documented TESCO default is 100 questions, 120 minutes, and section weights 70/10/5/5/5/5. Apply it only to that TESCO test.
-- Never copy one exam's pattern to another exam. Each exam and, where applicable, each test session must have its own independently maintained configuration.
-- Confirm question count, duration, subject weights, syllabus, negative marking, and scoring against the current official prospectus/notification before publishing a pattern. These rules can change by admission or recruitment cycle.
-- A mock attempt stores a snapshot of the selected configuration so later catalogue updates do not rewrite past results.
-- Distinguish official/reviewed questions from AI-generated practice content and label provenance clearly.
+- **ETEA recruitment:** TESCO Paid Internship (ETEA); other ETEA recruitment tests.
+- **Public service commissions:** KPPSC recruitment examinations; other provincial/federal commission tests when explicitly added.
+- **Other public-sector/employer recruitment:** named government department, authority, and employer-specific screening/recruitment tests.
+
+The initial named tests above reflect the agreed product scope. The catalogue can expand, but each added test must be a distinct entry with its own verified syllabus and pattern. This list does not claim that every test already has complete verified content.
 
 ## Technology stack
 
