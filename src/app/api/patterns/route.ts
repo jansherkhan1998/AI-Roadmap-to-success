@@ -60,6 +60,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ saved: true, active });
     }
 
+    if (proposal.complete !== true || proposal.questionCount == null || proposal.durationMinutes == null
+      || proposal.correctMarks == null || proposal.negativeMarking == null
+      || proposal.unansweredPolicy == null || proposal.unansweredPenalty == null) {
+      throw new PublicError('This proposal is incomplete. Fill in every missing scoring and timing field manually before accepting it.', 422);
+    }
+
     const config = patternInputSchema.parse({
       questionCount: proposal.questionCount,
       durationMinutes: proposal.durationMinutes,
@@ -69,12 +75,13 @@ export async function POST(request: NextRequest) {
       unansweredPolicy: proposal.unansweredPolicy,
       unansweredPenalty: proposal.unansweredPenalty || 0,
     });
-    const official = proposal.reviewStatus === 'verified';
+    // Learner confirmation is not an official review. Only a separate trusted
+    // reviewer workflow may ever assign official-source-verified.
     const active = await saveUserPattern(db, user.uid, proposal.examId, config, {
-      cycle: proposal.cycle,
+      cycle: proposal.cycle || 'unspecified',
       patternId: `proposal-${body.proposalId}`,
-      provenance: official ? 'official-source-verified' : 'learner-confirmed-unverified',
-      verificationStatus: official ? 'verified' : 'unverified',
+      provenance: 'learner-confirmed-unverified',
+      verificationStatus: 'unverified',
     });
     await ref.update({ status: 'accepted', decision: 'correct', decidedAt: FieldValue.serverTimestamp() });
     return NextResponse.json({ saved: true, active });
