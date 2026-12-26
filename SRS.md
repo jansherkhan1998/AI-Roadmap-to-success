@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Product | Roadmap to Success |
+| Product | AI-Roadmap-to-success |
 | Repository | `jansherkhan1998/AI-Roadmap-to-success` |
 | Document version | 1.0 |
 | Status | Requirements baseline derived from repository documentation |
