@@ -121,9 +121,10 @@ export default function Mock() {
   }, [session, submitted, submitting, answers]);
 
   useEffect(() => {
-    if (session && seconds === 0 && !submitted && !submitting) void submit(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [seconds === 0, session?.sessionId]);
+    // Do not treat the initial zero state as expiry while the timer is initializing.
+    // The server's end timestamp is authoritative.
+    if (session && Date.now() >= session.endsAtMs && !submitted && !submitting) void submit(true);
+  }, [seconds, session, submitted, submitting, submit]);
 
   async function saveConfiguration() {
     const token = await auth.currentUser!.getIdToken();
