@@ -116,6 +116,9 @@ Priorities: P0 = core/release-blocking; P1 = important; P2 = later enhancement.
 | PR-017 | Protected answer keys are not exposed to untrusted clients. | P0 |
 | PR-018 | Key workflows show useful loading, empty, success, and error states. | P0 |
 | PR-019 | The web application supports responsive layouts and PWA installation on supported browsers. | P1 |
+| PR-020 | Learners can request an AI-assisted latest-pattern proposal for a selected exam, review its source evidence, and confirm or reject it before use. | P1 |
+| PR-021 | Learners can manually customize their own exam/mock configuration without overwriting shared defaults. | P1 |
+| PR-022 | Accepted, rejected, and custom patterns retain provenance, status, version, and applicable-cycle metadata. | P0 |
 
 ## 10. Pakistan exam catalogue and configuration rules
 
@@ -148,6 +151,18 @@ Rules:
 - Support multiple versions over time. A pattern update for a new cycle must not alter historical attempt snapshots.
 - A learner's custom mock configuration is stored with the attempt and must not overwrite shared exam defaults.
 - Where official information is unavailable or not yet reviewed, label the configuration provisional and tell the learner rather than presenting it as official.
+
+
+
+### AI-assisted latest-pattern discovery and learner customization
+
+For every catalogue exam, the learner may use either the latest-pattern discovery flow or manually customize an available test configuration. On request, the server shall retrieve current information using an approved web-search/retrieval source, prioritize the relevant examination authority's official prospectus/notification, and pass the retrieved evidence to Groq (`openai/gpt-oss-120b`) to extract a structured proposed pattern. Groq alone must not be treated as a live web-search engine or as proof that a pattern is current.
+
+The proposed pattern shall show the exam name, applicable cycle/date, question count, duration, sections/subject distribution, marks/scoring, negative marking, unanswered-question handling, source links/documents, retrieval date, and confidence/verification status. The learner must be asked to confirm **“Is this pattern correct?”** with clear **Correct / Incorrect** choices before it is applied. If Correct, the proposed pattern becomes the learner's selected configuration for subsequent practice/mock use, subject to validation and the provenance/status rules below. If Incorrect, it must not be applied; the learner may edit/customize the fields or request another lookup. A learner's correction must be stored as a personal custom configuration, not silently overwrite the shared official default.
+
+A learner confirmation is not equivalent to official verification. Patterns without a reliable official source must remain visibly provisional/unverified, even if the learner accepts them. The UI must distinguish official-source verified, AI-extracted pending learner confirmation, learner-confirmed but unverified, and manually customized patterns. Never silently replace a previously selected pattern when a new cycle is discovered. Show the change and request confirmation. Preserve a versioned configuration snapshot with every mock attempt so future updates do not change historical results.
+
+Pattern discovery must be server-side, validate and normalize retrieved data, retain source evidence and retrieval timestamps, handle search/provider failures, and never fabricate a source or claim freshness when retrieval fails. Apply rate limits and cache by exam/cycle where appropriate. The learner can always choose manual customization when discovery is unavailable.
 
 ## 11. AI and content requirements
 
@@ -259,3 +274,4 @@ These are repository-documented caveats, not a fresh independent audit of the li
 | 1.1 | 26 Dec 2026 | Reconciled with repository README, application areas, Firestore paths, technology stack, and documented production limitations |
 | 1.2 | 26 Dec 2026 | Expanded product scope to Pakistan entrance/recruitment exams with KPK priority; clarified separate ETEA Engineering and TESCO recruitment tracks and cycle-specific pattern verification |
 | 1.3 | 26 Dec 2026 | Separated the learner-facing catalogue into Entrance Test Preparation and Job & Recruitment Test Preparation, with clear subcategories and named tests |
+| 1.4 | 26 Dec 2026 | Added AI-assisted latest-pattern discovery, learner confirmation/rejection, manual customization, provenance labels, and immutable attempt snapshots |
