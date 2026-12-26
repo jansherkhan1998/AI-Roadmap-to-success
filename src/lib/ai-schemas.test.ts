@@ -11,4 +11,24 @@ describe('AI output schemas', () => {
     expect(roadmapPlanSchema.parse({ title: 'Plan', summary: 'A practical preparation plan.', stages: [stage, stage, stage, stage, stage] }).stages).toHaveLength(5);
     expect(() => roadmapPlanSchema.parse({ title: 'Plan', summary: 'A practical preparation plan.', stages: [stage] })).toThrow();
   });
+ 
+  it('accepts unavailable pattern facts as null instead of requiring guesses', () => {
+    const proposal = patternProposalContentSchema.parse({
+      examName: 'Example Test',
+      cycle: null,
+      effectiveDate: null,
+      questionCount: null,
+      durationMinutes: null,
+      weights: {},
+      correctMarks: null,
+      negativeMarking: null,
+      unansweredPolicy: null,
+      unansweredPenalty: null,
+      confidence: 0.2,
+      sourceNotes: 'The source does not state the scoring details.',
+    });
+    expect(proposal.questionCount).toBeNull();
+    expect(proposal.durationMinutes).toBeNull();
+    expect(proposal.negativeMarking).toBeNull();
+  });
 });
