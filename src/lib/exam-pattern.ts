@@ -20,7 +20,8 @@ export type PatternProvenance =
   | 'official-source-verified'
   | 'ai-extracted-pending-confirmation'
   | 'learner-confirmed-unverified'
-  | 'manually-customized';
+  | 'manually-customized'
+  | 'catalogue-default-unverified';
 
 export type PatternSnapshot = PatternInput & {
   patternId: string;
@@ -159,6 +160,7 @@ export function provenanceLabel(value: PatternProvenance) {
     'ai-extracted-pending-confirmation': 'AI-extracted · pending confirmation',
     'learner-confirmed-unverified': 'Learner-confirmed · unverified',
     'manually-customized': 'Manually customized',
+    'catalogue-default-unverified': 'Catalogue default · unverified',
   };
   return labels[value] || value;
 }
