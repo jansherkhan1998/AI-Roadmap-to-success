@@ -11,6 +11,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
 
   async function act(action: () => Promise<unknown>) {
     setBusy(true);
@@ -22,15 +23,15 @@ export default function Login() {
 
   async function resetPassword() {
     if (!email) { setError('Enter your email first.'); return; }
-    try { await sendPasswordResetEmail(auth, email); setError('Password reset email sent.'); }
+    try { await sendPasswordResetEmail(auth, email); setError(''); setNotice('Password reset email sent.'); }
     catch (caught: unknown) { setError(caught instanceof Error ? caught.message : 'Password reset failed.'); }
   }
 
-  return <main className="grid min-h-screen place-items-center px-4"><section className="card w-full max-w-md"><p className="font-bold text-brand">PREPPILOT</p><h1 className="mt-3 text-2xl font-bold">Welcome back</h1><p className="mb-6 mt-1 text-sm text-slate-500">Sign in to continue your preparation.</p>
+  return <main className="grid min-h-screen place-items-center px-4"><section className="card w-full max-w-md"><p className="font-bold text-brand">AI-ROADMAP-TO-SUCCESS</p><h1 className="mt-3 text-2xl font-bold">Welcome back</h1><p className="mb-6 mt-1 text-sm text-slate-500">Sign in to continue your preparation.</p>
     <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); void act(() => signInWithEmailAndPassword(auth, email, password)); }}>
       <div><label className="label">Email</label><input className="input" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></div>
       <div><label className="label">Password</label><input className="input" type="password" required value={password} onChange={(event) => setPassword(event.target.value)} /></div>
-      {error && <p className="text-sm text-red-600">{error}</p>}<button className="btn w-full" disabled={busy}>{busy ? 'Please wait' : 'Sign in'}</button>
+      {notice && <p className="text-sm text-emerald-600">{notice}</p>}{error && <p className="text-sm text-red-600">{error}</p>}<button className="btn w-full" disabled={busy}>{busy ? 'Please wait' : 'Sign in'}</button>
     </form>
     <button className="mt-3 w-full rounded-xl border p-3 text-sm font-semibold" disabled={busy} onClick={() => void act(() => signInWithPopup(auth, googleProvider))}>Continue with Google</button>
     <button className="mt-4 w-full text-sm text-brand" onClick={() => void resetPassword()}>Forgot password?</button>
