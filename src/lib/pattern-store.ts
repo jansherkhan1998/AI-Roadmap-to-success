@@ -64,7 +64,7 @@ export async function getActivePattern(db: Firestore, uid: string, examId: strin
         patternId: `exam-${examId}`,
         version: 1,
         cycle: typeof exam.defaultPatternCycle === 'string' ? exam.defaultPatternCycle : 'unspecified',
-        provenance: explicitlyVerified ? 'official-source-verified' : 'manually-customized',
+        provenance: explicitlyVerified ? 'official-source-verified' : 'catalogue-default-unverified',
         verificationStatus: explicitlyVerified ? 'verified' : 'provisional',
       }) as SavedPattern;
     }
