@@ -17,6 +17,8 @@ export async function saveUserPattern(
   const record = await db.runTransaction(async (transaction) => {
     const existing = await transaction.get(activeRef);
     const previous = existing.exists ? existing.data() as SavedPattern : null;
+    const previousVersionRef = previous ? collection.doc(`version-${examId}-${previous.version}`) : null;
+    const previousVersionSnapshot = previousVersionRef ? await transaction.get(previousVersionRef) : null;
     const version = Number(previous?.version || 0) + 1;
     const snapshot = toPatternSnapshot(config, {
       patternId: options.patternId || `user-${uid}-${examId}`,
@@ -30,9 +32,8 @@ export async function saveUserPattern(
 
     // Keep each revision as a separate immutable document. The active pointer is
     // updated in the same transaction so concurrent saves cannot reuse a version.
-    if (previous) {
-      const previousVersionRef = collection.doc(`version-${examId}-${previous.version}`);
-      transaction.set(previousVersionRef, { ...previous, isActive: false }, { merge: false });
+    if (previous && previousVersionRef && !previousVersionSnapshot?.exists) {
+      transaction.create(previousVersionRef, { ...previous, isActive: false, createdAt: now });
     }
     const versionRef = collection.doc(`version-${examId}-${version}`);
     transaction.create(versionRef, { ...saved, isActive: false, createdAt: now });
