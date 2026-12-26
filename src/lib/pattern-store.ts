@@ -11,18 +11,36 @@ export async function saveUserPattern(
   options: { cycle?: string; provenance?: PatternProvenance; verificationStatus?: PatternSnapshot['verificationStatus']; patternId?: string } = {},
 ) {
   const config = parsePatternInput(input);
-  const ref = db.collection('users').doc(uid).collection('patternConfigs').doc(`active-${examId}`);
-  const existing = await ref.get();
-  const previousVersion = existing.exists ? Number(existing.data()?.version || 1) : 0;
-  const snapshot = toPatternSnapshot(config, {
-    patternId: options.patternId || `user-${uid}-${examId}`,
-    version: previousVersion + 1,
-    cycle: options.cycle || 'current',
-    provenance: options.provenance || 'manually-customized',
-    verificationStatus: options.verificationStatus || 'provisional',
+  const collection = db.collection('users').doc(uid).collection('patternConfigs');
+  const activeRef = collection.doc(`active-${examId}`);
+
+  const record = await db.runTransaction(async (transaction) => {
+    const existing = await transaction.get(activeRef);
+    const previous = existing.exists ? existing.data() as SavedPattern : null;
+    const previousVersionRef = previous ? collection.doc(`version-${examId}-${previous.version}`) : null;
+    const previousVersionSnapshot = previousVersionRef ? await transaction.get(previousVersionRef) : null;
+    const version = Number(previous?.version || 0) + 1;
+    const snapshot = toPatternSnapshot(config, {
+      patternId: options.patternId || `user-${uid}-${examId}`,
+      version,
+      cycle: options.cycle || 'current',
+      provenance: options.provenance || 'manually-customized',
+      verificationStatus: options.verificationStatus || 'provisional',
+    });
+    const saved: SavedPattern = { ...snapshot, examId, isActive: true };
+    const now = FieldValue.serverTimestamp();
+
+    // Keep each revision as a separate immutable document. The active pointer is
+    // updated in the same transaction so concurrent saves cannot reuse a version.
+    if (previous && previousVersionRef && !previousVersionSnapshot?.exists) {
+      transaction.create(previousVersionRef, { ...previous, isActive: false, createdAt: now });
+    }
+    const versionRef = collection.doc(`version-${examId}-${version}`);
+    transaction.create(versionRef, { ...saved, isActive: false, createdAt: now });
+    transaction.set(activeRef, { ...saved, updatedAt: now, ...(previous ? {} : { createdAt: now }) }, { merge: false });
+    return saved;
   });
-  const record: SavedPattern = { ...snapshot, examId, isActive: true };
-  await ref.set({ ...record, updatedAt: FieldValue.serverTimestamp(), ...(existing.exists ? {} : { createdAt: FieldValue.serverTimestamp() }) }, { merge: false });
+
   return record;
 }
 
@@ -38,13 +56,18 @@ export async function getActivePattern(db: Firestore, uid: string, examId: strin
   const exam = examSnapshot.exists ? examSnapshot.data() : null;
   if (exam?.defaultPattern) {
     const parsed = patternInputSafe(exam.defaultPattern);
-    if (parsed) return toPatternSnapshot(parsed, {
-      patternId: `exam-${examId}`,
-      version: 1,
-      cycle: 'default',
-      provenance: 'official-source-verified',
-      verificationStatus: examId === 'tesco-etea' ? 'verified' : 'provisional',
-    }) as SavedPattern;
+    if (parsed) {
+      const explicitlyVerified = exam.defaultPatternVerificationStatus === 'verified'
+        && typeof exam.defaultPatternSourceUrl === 'string'
+        && typeof exam.defaultPatternVerifiedAt === 'string';
+      return toPatternSnapshot(parsed, {
+        patternId: `exam-${examId}`,
+        version: 1,
+        cycle: typeof exam.defaultPatternCycle === 'string' ? exam.defaultPatternCycle : 'unspecified',
+        provenance: explicitlyVerified ? 'official-source-verified' : 'manually-customized',
+        verificationStatus: explicitlyVerified ? 'verified' : 'provisional',
+      }) as SavedPattern;
+    }
   }
   return null;
 }
