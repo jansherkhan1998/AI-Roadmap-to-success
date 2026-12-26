@@ -108,7 +108,7 @@ export async function POST(request: NextRequest) {
         const session = snapshot.data()!;
         if (session.status !== 'active') throw new PublicError('This mock session is no longer active.', 409);
         if (Date.now() >= Number(session.endsAtMs)) throw new PublicError('Time has expired. Your previously saved answers will be submitted.', 409);
-        if (body.revision >= Number(session.answerRevision || 0)) {
+        if (body.revision > Number(session.answerRevision || 0)) {
           transaction.update(sessionRef, { answers: body.answers, answerRevision: body.revision, lastAnswerSavedAt: FieldValue.serverTimestamp() });
         }
         return true;
