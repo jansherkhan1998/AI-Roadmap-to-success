@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
 const answersSchema = z.record(z.string().min(1).max(150), z.number().int().min(0).max(20));
 const bodySchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('start'), examId: z.string().min(1).max(100) }),
-  z.object({ action: z.literal('save'), sessionId: z.string().min(1).max(150), answers: answersSchema }),
+  z.object({ action: z.literal('save'), sessionId: z.string().min(1).max(150), answers: answersSchema, revision: z.number().int().nonnegative() }),
   z.object({ action: z.literal('submit'), sessionId: z.string().min(1).max(150), answers: answersSchema }),
 ]);
 
@@ -108,7 +108,9 @@ export async function POST(request: NextRequest) {
         const session = snapshot.data()!;
         if (session.status !== 'active') throw new PublicError('This mock session is no longer active.', 409);
         if (Date.now() >= Number(session.endsAtMs)) throw new PublicError('Time has expired. Your previously saved answers will be submitted.', 409);
-        transaction.update(sessionRef, { answers: body.answers, lastAnswerSavedAt: FieldValue.serverTimestamp() });
+        if (body.revision >= Number(session.answerRevision || 0)) {
+          transaction.update(sessionRef, { answers: body.answers, answerRevision: body.revision, lastAnswerSavedAt: FieldValue.serverTimestamp() });
+        }
         return true;
       });
       return NextResponse.json({ saved });
