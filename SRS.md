@@ -6,7 +6,7 @@
 |---|---|
 | Product | AI-Roadmap-to-success |
 | Repository | `jansherkhan1998/AI-Roadmap-to-success` |
-| Document version | 1.0 |
+| Document version | 1.1 |
 | Status | Requirements baseline derived from repository documentation |
 | Date | 26 December 2026 |
 | Related document | [PRD.md](PRD.md) |
@@ -125,18 +125,42 @@ Priority: P0 = core/release-blocking; P1 = important; P2 = enhancement.
 | SRS-EXAM-004 | Missing catalogue data shall produce an understandable empty state. | P1 | Use an exam with no seeded content |
 | SRS-EXAM-005 | Catalogue write access shall be restricted to trusted administrative processes. | P0 | Attempt client-side catalogue write |
 
-### 3.4 Pakistan examination catalogue coverage
+### 3.4 Pakistan examination catalogue and top-level categories
+
+The learner-facing catalogue shall present exactly two primary preparation categories:
+
+1. **Entrance Test Preparation** — for admission to universities, medical/dental colleges, and engineering programmes.
+2. **Job & Recruitment Test Preparation** — for government, public-sector, commission, department, and employer recruitment examinations.
+
+These are separate catalogue branches. A test must not appear in both branches unless there is a genuinely distinct examination with its own identity and configuration.
+
+**Entrance Test Preparation — initial named tests**
+
+| Subcategory | Tests |
+|---|---|
+| University admission | NUST NET; FAST-NUCES admission test; GIKI admission test; PIEAS admission test; NTS NAT; other university-specific entry tests |
+| Medical and dental admission | MDCAT; NUMS; KMU-CAT; other provincial/university medical and dental admission tests |
+| Engineering admission | ETEA Engineering (KPK); ECAT/UET; other engineering university entry tests |
+
+**Job & Recruitment Test Preparation — initial named tests**
+
+| Subcategory | Tests |
+|---|---|
+| ETEA recruitment | TESCO Paid Internship (ETEA); other ETEA recruitment tests |
+| Public service commissions | KPPSC recruitment examinations; other provincial/federal commission tests when explicitly added |
+| Other public-sector/employer recruitment | Named department, authority, and employer-specific screening/recruitment tests |
 
 | ID | Requirement | Priority | Verification |
 |---|---|---:|---|
-| SRS-CAT-001 | The catalogue shall support university-entry exams including NUST NET, FAST-NUCES, GIKI, PIEAS, NTS NAT, and additional university-specific tests. | P0 | Inspect catalogue entries and select each configured exam |
-| SRS-CAT-002 | The catalogue shall support medical/dental exams including MDCAT, NUMS, KMU-CAT, and additional relevant provincial/university tests. | P0 | Inspect catalogue entries and exam-specific subjects |
-| SRS-CAT-003 | The catalogue shall support engineering-entry exams including ETEA Engineering (KPK), ECAT/UET, and additional engineering tests. | P0 | Inspect catalogue entries and exam-specific subjects |
-| SRS-CAT-004 | The catalogue shall support recruitment/public-sector tests including TESCO Paid Internship (ETEA), other ETEA recruitment tests, and KPPSC-style tests. | P0 | Inspect catalogue entries and recruitment-specific syllabus |
-| SRS-CAT-005 | ETEA Engineering admission and TESCO Paid Internship recruitment shall be separate exam records with distinct IDs, syllabus, subjects, question banks, and patterns. | P0 | Compare IDs and verify no content/configuration leakage |
-| SRS-CAT-006 | Each exam pattern shall record its applicable cycle, source document/URL, verification date, and review status. | P0 | Inspect published pattern metadata |
-| SRS-CAT-007 | The system shall support adding new Pakistani exams without changing the pattern or content of existing exams. | P1 | Add a test catalogue entry and regression-test existing exams |
-| SRS-CAT-008 | Unverified or provisional patterns shall be clearly labelled and shall not be represented as official. | P0 | Display a provisional pattern and inspect learner-facing labels |
+| SRS-CAT-001 | The catalogue shall show Entrance Test Preparation and Job & Recruitment Test Preparation as separate top-level categories. | P0 | Inspect category navigation and catalogue filters |
+| SRS-CAT-002 | Entrance Test Preparation shall include university admission tests: NUST NET, FAST-NUCES, GIKI, PIEAS, NTS NAT, and additional university-specific tests. | P0 | Inspect catalogue entries and select each configured test |
+| SRS-CAT-003 | Entrance Test Preparation shall include medical/dental tests: MDCAT, NUMS, KMU-CAT, and additional relevant provincial/university tests. | P0 | Inspect catalogue entries and exam-specific subjects |
+| SRS-CAT-004 | Entrance Test Preparation shall include engineering tests: ETEA Engineering (KPK), ECAT/UET, and additional engineering admission tests. | P0 | Inspect catalogue entries and exam-specific subjects |
+| SRS-CAT-005 | Job & Recruitment Test Preparation shall include TESCO Paid Internship (ETEA), other ETEA recruitment tests, KPPSC recruitment examinations, and other explicitly added recruitment tests. | P0 | Inspect category membership and recruitment-specific syllabus |
+| SRS-CAT-006 | ETEA Engineering admission and TESCO Paid Internship recruitment shall be separate exam records with distinct IDs, syllabus, subjects, question banks, and patterns. | P0 | Compare IDs and verify no content/configuration leakage |
+| SRS-CAT-007 | Each exam pattern shall record its applicable cycle, source document/URL, verification date, and review status. | P0 | Inspect published pattern metadata |
+| SRS-CAT-008 | The system shall support adding new Pakistani exams without changing the pattern or content of existing exams. | P1 | Add a test catalogue entry and regression-test existing exams |
+| SRS-CAT-009 | Unverified or provisional patterns shall be clearly labelled and shall not be represented as official. | P0 | Display a provisional pattern and inspect learner-facing labels |
 
 ### 3.5 Study materials
 
@@ -360,3 +384,4 @@ These are not silently assumed to be complete:
 | Version | Date | Description |
 |---|---|---|
 | 1.0 | 26 Dec 2026 | Initial SRS derived from repository README, existing PRD, and confirmed product scope |
+| 1.1 | 26 Dec 2026 | Defined separate Entrance Test Preparation and Job & Recruitment Test Preparation branches and their initial named-test subcategories |
