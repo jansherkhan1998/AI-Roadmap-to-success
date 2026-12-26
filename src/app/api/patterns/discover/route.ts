@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
     const apiKey = process.env.TAVILY_API_KEY;
     if (!apiKey) return NextResponse.json({ error: 'Pattern search is not configured. You can still create a manual pattern.' }, { status: 503 });
 
-    const query = `${examData.name} latest admission recruitment test pattern official notification prospectus marks negative marking duration subjects`;
+    const query = `${examData.name} ${parsed.data.cycle || 'latest'} official exam test pattern prospectus notification question count duration marks subjects negative marking`;
     let searchResponse: Response;
     try {
       searchResponse = await fetch('https://api.tavily.com/search', {
@@ -68,12 +68,16 @@ export async function POST(request: NextRequest) {
     }));
     if (!sources.length) return NextResponse.json({ error: 'No current pattern sources were found. No proposal was created.' }, { status: 404 });
 
-    const officialSourceVerified = sources.some((source) => source.officialDomain);
     const prompt = [
-      'Extract a proposed exam pattern only from the supplied evidence. Do not use memory for values that are missing.',
-      `Exam: ${examData.name}. Requested cycle: ${parsed.data.cycle || 'latest stated in sources'}.`,
-      'If a value is unavailable, use conservative null-free estimates only when unavoidable and explain them in sourceNotes; lower confidence.',
-      'weights must use these exact subject IDs as keys and percentages summing to 100, or {} when a section distribution is unavailable: ' + (examData.subjects || []).map((subject: { id?: string }) => subject.id || '').filter(Boolean).join(', '),
+      'You are extracting facts, not predicting or recommending an exam pattern.',
+      'Use ONLY the supplied source excerpts. Never use model memory, common exam conventions, assumptions, estimates, or guesses.',
+      'For every field not explicitly supported by the evidence, return JSON null. Never fill a missing value with a typical or conservative estimate.',
+      'Use a cycle or effective date only when explicitly stated. If the source does not state it, return null.',
+      'Use subject IDs from the supplied exam subject list for weights. If section distribution is not explicitly stated, return an empty weights object.',
+      'A source being on an official domain does not itself prove that the excerpt applies to the requested exam cycle. Explain ambiguity in sourceNotes.',
+      'Return exactly the requested JSON schema. Keep confidence low when evidence is incomplete or contradictory.',
+      `Exam: ${examData.name}. Requested cycle: ${parsed.data.cycle || 'latest available'}.`,
+      `Known subjects: ${JSON.stringify(examData.subjects || [])}`,
       `Evidence: ${JSON.stringify(sources)}`,
     ].join('\n');
     const content = await callGroq({ prompt, json: true, maxTokens: 3000 });
@@ -82,33 +86,51 @@ export async function POST(request: NextRequest) {
     const weights: Record<string, number> = {};
     for (const [key, value] of Object.entries(extracted.weights)) {
       const match = examSubjects.find((subject) => subject.id?.toLowerCase() === key.toLowerCase() || subject.name?.toLowerCase() === key.toLowerCase());
-      weights[match?.id || key] = value;
+      if (!match?.id) throw new PublicError('The AI returned a section that does not match this exam catalogue. No pattern was saved.', 422);
+      weights[match.id] = value;
     }
-    const normalized = parsePatternInput({
-      questionCount: extracted.questionCount,
-      durationMinutes: Math.round(extracted.durationMinutes),
-      negativeMarking: extracted.negativeMarking,
-      weights,
-      correctMarks: extracted.correctMarks,
-      unansweredPolicy: extracted.unansweredPolicy,
-      unansweredPenalty: extracted.unansweredPenalty,
-    });
+
+    const complete = extracted.questionCount !== null
+      && extracted.durationMinutes !== null
+      && extracted.correctMarks !== null
+      && extracted.negativeMarking !== null
+      && extracted.unansweredPolicy !== null
+      && extracted.unansweredPenalty !== null;
+    if (complete) {
+      try {
+        parsePatternInput({
+          questionCount: extracted.questionCount,
+          durationMinutes: Math.round(extracted.durationMinutes!),
+          negativeMarking: extracted.negativeMarking,
+          weights,
+          correctMarks: extracted.correctMarks,
+          unansweredPolicy: extracted.unansweredPolicy,
+          unansweredPenalty: extracted.unansweredPenalty,
+        });
+      } catch {
+        throw new PublicError('The extracted values do not form a valid exam configuration. No pattern was saved.', 422);
+      }
+    }
 
     const proposalRef = adminDb().collection('patternProposals').doc();
+    const retrievedAtIso = new Date().toISOString();
     const record = {
       ...extracted,
-      ...normalized,
+      weights,
       id: proposalRef.id,
       examId,
       examName: examData.name,
       ownerUid: user.uid,
       sources: sources.map(({ title, url, officialDomain, publishedDate }) => ({ title, url, officialDomain, publishedDate })),
-      retrievedAt: new Date().toISOString(),
+      retrievedAt: retrievedAtIso,
+      retrievedAtIso,
+      complete,
       sourceNotes: extracted.sourceNotes,
       status: 'pending',
       verificationStatus: 'provisional',
       provenance: 'ai-extracted-pending-confirmation',
-      officialSourceVerified,
+      hasOfficialSource: sources.some((source) => source.officialDomain),
+      officialSourceVerified: false,
       reviewStatus: 'pending-review',
       version: 1,
     };
