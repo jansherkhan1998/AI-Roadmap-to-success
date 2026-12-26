@@ -1,6 +1,6 @@
-# Roadmap to Success — AI Exam Preparation Platform
+# AI-Roadmap-to-success — Pakistan Exam Preparation Platform
 
-A mobile-first, multi-exam preparation web application built with Next.js. It combines learner accounts, exam-specific study and practice workflows, timed mock tests, progress tracking, and AI-assisted preparation.
+A mobile-first platform for preparing for Pakistan's university-entry, medical, engineering, and recruitment examinations, with particular coverage for Khyber Pakhtunkhwa (KPK). It combines exam-specific study, MCQ practice, timed mock tests, progress tracking, and AI-assisted preparation.
 
 **Production:** https://ai-roadmap-to-success.vercel.app  
 **Repository:** https://github.com/jansherkhan1998/AI-Roadmap-to-success
@@ -10,11 +10,25 @@ A mobile-first, multi-exam preparation web application built with Next.js. It co
 - [Product Requirements Document](PRD.md) — product goals, scope, user journeys, functional requirements, release criteria.
 - [Software Requirements Specification](SRS.md) — detailed functional, interface, data, security, and verification requirements.
 
-## Exam pattern rules
+## Supported examination scope
 
-- TESCO Paid Internship (ETEA) is the only exam with the preconfigured 100-question, 120-minute blueprint and section weights of 70/10/5/5/5/5.
-- MDCAT, ECAT, NUMS, NUST NET, FAST, NTS NAT, and custom exams must use their own exam documents or per-test configuration. They must not inherit the TESCO pattern.
-- A learner's mock-test configuration is saved as a snapshot with the attempt and must not modify the shared exam catalogue.
+The product is intended to support multiple Pakistan examinations, not only TESCO. Initial catalogue priorities include:
+
+- **University entry:** NUST NET, FAST-NUCES admission test, GIKI admission test, PIEAS admission test, NTS NAT, and other university-specific entry tests.
+- **Medical and dental:** MDCAT, NUMS, KMU-CAT and other relevant provincial/university admission tests.
+- **Engineering:** ETEA Engineering admission test for KPK, ECAT/UET admission tests, and other engineering university entry tests.
+- **Recruitment and public-sector tests:** TESCO Paid Internship (ETEA), other ETEA recruitment tests, KPPSC and other public-sector tests where the user selects them.
+
+This is an expandable catalogue, not a claim that every exam already has a complete verified question bank.
+
+### Exam pattern and content rules
+
+- Keep **TESCO Paid Internship (ETEA recruitment test)** distinct from **ETEA Engineering admission test**. They are different examinations and must have separate catalogue IDs, subjects, content, timing, and scoring.
+- The documented TESCO default is 100 questions, 120 minutes, and section weights 70/10/5/5/5/5. Apply it only to that TESCO test.
+- Never copy one exam's pattern to another exam. Each exam and, where applicable, each test session must have its own independently maintained configuration.
+- Confirm question count, duration, subject weights, syllabus, negative marking, and scoring against the current official prospectus/notification before publishing a pattern. These rules can change by admission or recruitment cycle.
+- A mock attempt stores a snapshot of the selected configuration so later catalogue updates do not rewrite past results.
+- Distinguish official/reviewed questions from AI-generated practice content and label provenance clearly.
 
 ## Technology stack
 
