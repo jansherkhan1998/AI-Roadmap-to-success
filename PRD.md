@@ -6,7 +6,7 @@
 |---|---|
 | Product | AI-Roadmap-to-success |
 | Repository | `jansherkhan1998/AI-Roadmap-to-success` |
-| Document version | 1.1 |
+| Document version | 1.3 |
 | Status | Product baseline; implementation and production acceptance are tracked separately |
 | Last updated | 26 December 2026 |
 | Platform | Responsive web application / PWA |
@@ -38,10 +38,8 @@ Principles:
 
 ## 4. Target users
 
-- University-entry candidates preparing for NUST NET, FAST-NUCES, GIKI, PIEAS, NTS NAT, and other university admission tests.
-- Medical and dental candidates preparing for MDCAT, NUMS, KMU-CAT, and other relevant admission tests.
-- Engineering candidates preparing for ETEA Engineering (KPK), ECAT/UET, and other engineering admission tests.
-- Recruitment and public-sector candidates preparing for TESCO Paid Internship (ETEA), other ETEA recruitment tests, KPPSC, and other relevant tests.
+- **Entrance-test candidates** preparing for university admission tests (NUST NET, FAST-NUCES, GIKI, PIEAS, NTS NAT), medical/dental admission tests (MDCAT, NUMS, KMU-CAT), and engineering admission tests (ETEA Engineering for KPK, ECAT/UET), plus other institution-specific entrance tests.
+- **Job/recruitment-test candidates** preparing for TESCO Paid Internship (ETEA), other ETEA recruitment tests, KPPSC recruitment examinations, and other public-sector or employer-specific recruitment tests.
 - Returning learners who want to resume preparation, review mistakes, and inspect previous attempts.
 
 The named examinations define the intended product coverage and catalogue roadmap; their inclusion does not imply that each currently has complete verified content or a fully configured exam pattern. The catalogue must remain extensible for additional Pakistani universities, provincial testing agencies, and recruitment bodies.
@@ -121,14 +119,25 @@ Priorities: P0 = core/release-blocking; P1 = important; P2 = later enhancement.
 
 ## 10. Pakistan exam catalogue and configuration rules
 
-The catalogue must support, at minimum, these examination families:
+The learner-facing catalogue has **two separate top-level preparation categories**. These categories must remain distinct in navigation, filtering, onboarding, and catalogue presentation:
 
-| Family | Initial examples | Notes |
+### A. Entrance Test Preparation
+
+| Subcategory | Initial tests to list | Purpose |
 |---|---|---|
-| University entry | NUST NET, FAST-NUCES, GIKI, PIEAS, NTS NAT, university-specific tests | Each university/test may have its own syllabus, sections, and scoring |
-| Medical/dental | MDCAT, NUMS, KMU-CAT, other provincial/university tests | Keep national and university/provincial tests distinct |
-| Engineering | ETEA Engineering (KPK), ECAT/UET, other engineering entry tests | ETEA Engineering is not the TESCO recruitment test |
-| Recruitment/public sector | TESCO Paid Internship (ETEA), other ETEA recruitment tests, KPPSC and other agencies | Recruitment tests must have their own role/post-specific syllabus and pattern |
+| University admission | NUST NET; FAST-NUCES admission test; GIKI admission test; PIEAS admission test; NTS NAT; other university-specific entry tests | Undergraduate/university admission |
+| Medical and dental admission | MDCAT; NUMS; KMU-CAT; other provincial or university medical admission tests | MBBS/BDS and related medical/dental admissions |
+| Engineering admission | ETEA Engineering (KPK); ECAT/UET; other engineering university entry tests | Engineering degree admission |
+
+### B. Job & Recruitment Test Preparation
+
+| Subcategory | Initial tests to list | Purpose |
+|---|---|---|
+| ETEA recruitment | TESCO Paid Internship (ETEA); other ETEA recruitment tests | Government, department, and project-based recruitment |
+| Public service commission | KPPSC recruitment examinations; other provincial/federal public service commission tests when added | Post-specific public-sector recruitment |
+| Other public-sector/employer tests | Other named government department, authority, and employer recruitment tests | Role/post-specific hiring and screening |
+
+The catalogue is expandable. Add a named test only when its identity and source can be established; do not imply that every possible test is already supported.
 
 Rules:
 - Every examination must have a unique, stable catalogue identity and its own subjects, topics, syllabus version, question bank, study resources, duration, question count, section distribution, scoring, negative-marking policy, and unanswered-question policy where applicable.
@@ -249,3 +258,4 @@ These are repository-documented caveats, not a fresh independent audit of the li
 | 1.0 | 20 Dec 2026 | Initial product requirements baseline |
 | 1.1 | 26 Dec 2026 | Reconciled with repository README, application areas, Firestore paths, technology stack, and documented production limitations |
 | 1.2 | 26 Dec 2026 | Expanded product scope to Pakistan entrance/recruitment exams with KPK priority; clarified separate ETEA Engineering and TESCO recruitment tracks and cycle-specific pattern verification |
+| 1.3 | 26 Dec 2026 | Separated the learner-facing catalogue into Entrance Test Preparation and Job & Recruitment Test Preparation, with clear subcategories and named tests |
