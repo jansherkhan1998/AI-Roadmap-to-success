@@ -1,6 +1,6 @@
 # Software Requirements Specification (SRS)
 
-## Roadmap to Success — AI Exam Preparation Platform
+## AI-Roadmap-to-success — Pakistan Exam Preparation Platform
 
 | Field | Value |
 |---|---|
@@ -17,11 +17,11 @@
 
 ### 1.1 Purpose
 
-This document defines the software requirements for Roadmap to Success. It provides a testable baseline for implementation, integration, security review, and acceptance testing.
+This document defines the software requirements for AI-Roadmap-to-success. It provides a testable baseline for implementation, integration, security review, and acceptance testing.
 
 ### 1.2 Scope
 
-Roadmap to Success is a responsive, mobile-first web application/PWA for multi-exam preparation. It provides authentication, learner onboarding, exam catalogues, study resources, MCQ practice, timed mock tests, attempt and mistake history, progress summaries, AI-assisted roadmap functionality, and learner settings.
+AI-Roadmap-to-success is a responsive, mobile-first web application/PWA for preparation across Pakistan's university-entry, medical, engineering, and recruitment examinations, with particular priority for KPK. It provides authentication, learner onboarding, exam catalogues, study resources, MCQ practice, timed mock tests, attempt and mistake history, progress summaries, AI-assisted roadmap functionality, and learner settings.
 
 ### 1.3 Intended audience
 
@@ -73,7 +73,8 @@ This SRS does not define a general public administrator dashboard unless one is 
 - Browser Firebase variables use the `NEXT_PUBLIC_FIREBASE_*` prefix.
 - `GROQ_API_KEY` and `FIREBASE_ADMIN_*` must remain server-only.
 - Firestore rules must enforce owner isolation and trusted catalogue writes.
-- Exam patterns are independent; the TESCO blueprint must not leak into other exams.
+- Exam patterns are independent; the TESCO recruitment-test blueprint must not leak into ETEA Engineering, MDCAT, NUST NET, ECAT, or any other exam.
+- The catalogue must support cycle/version-specific syllabi and patterns with source and verification metadata.
 - AI output is not inherently official or verified.
 - Starter seed data is not a complete question bank or study library.
 
@@ -124,7 +125,20 @@ Priority: P0 = core/release-blocking; P1 = important; P2 = enhancement.
 | SRS-EXAM-004 | Missing catalogue data shall produce an understandable empty state. | P1 | Use an exam with no seeded content |
 | SRS-EXAM-005 | Catalogue write access shall be restricted to trusted administrative processes. | P0 | Attempt client-side catalogue write |
 
-### 3.4 Study materials
+### 3.4 Pakistan examination catalogue coverage
+
+| ID | Requirement | Priority | Verification |
+|---|---|---:|---|
+| SRS-CAT-001 | The catalogue shall support university-entry exams including NUST NET, FAST-NUCES, GIKI, PIEAS, NTS NAT, and additional university-specific tests. | P0 | Inspect catalogue entries and select each configured exam |
+| SRS-CAT-002 | The catalogue shall support medical/dental exams including MDCAT, NUMS, KMU-CAT, and additional relevant provincial/university tests. | P0 | Inspect catalogue entries and exam-specific subjects |
+| SRS-CAT-003 | The catalogue shall support engineering-entry exams including ETEA Engineering (KPK), ECAT/UET, and additional engineering tests. | P0 | Inspect catalogue entries and exam-specific subjects |
+| SRS-CAT-004 | The catalogue shall support recruitment/public-sector tests including TESCO Paid Internship (ETEA), other ETEA recruitment tests, and KPPSC-style tests. | P0 | Inspect catalogue entries and recruitment-specific syllabus |
+| SRS-CAT-005 | ETEA Engineering admission and TESCO Paid Internship recruitment shall be separate exam records with distinct IDs, syllabus, subjects, question banks, and patterns. | P0 | Compare IDs and verify no content/configuration leakage |
+| SRS-CAT-006 | Each exam pattern shall record its applicable cycle, source document/URL, verification date, and review status. | P0 | Inspect published pattern metadata |
+| SRS-CAT-007 | The system shall support adding new Pakistani exams without changing the pattern or content of existing exams. | P1 | Add a test catalogue entry and regression-test existing exams |
+| SRS-CAT-008 | Unverified or provisional patterns shall be clearly labelled and shall not be represented as official. | P0 | Display a provisional pattern and inspect learner-facing labels |
+
+### 3.5 Study materials
 
 | ID | Requirement | Priority | Verification |
 |---|---|---:|---|
@@ -134,7 +148,7 @@ Priority: P0 = core/release-blocking; P1 = important; P2 = enhancement.
 | SRS-STUDY-004 | Material completion shall be persisted under the learner's UID. | P1 | Reload and verify status |
 | SRS-STUDY-005 | Missing materials and loading failures shall be shown clearly. | P1 | Test empty and failed request |
 
-### 3.5 Practice MCQs
+### 3.6 Practice MCQs
 
 | ID | Requirement | Priority | Verification |
 |---|---|---:|---|
@@ -151,14 +165,14 @@ Priority: P0 = core/release-blocking; P1 = important; P2 = enhancement.
 | SRS-PRAC-011 | Incorrect answers shall be available in the learner's mistake bank. | P1 | Submit incorrect answer and inspect mistake bank |
 | SRS-PRAC-012 | Empty question results, provider failures, and save failures shall not crash the page or show false success. | P0 | Simulate each failure |
 
-### 3.6 Mock examinations
+### 3.7 Mock examinations
 
 | ID | Requirement | Priority | Verification |
 |---|---|---:|---|
 | SRS-MOCK-001 | The learner shall be able to start a mock test for the selected exam. | P0 | Start mock |
 | SRS-MOCK-002 | Mock configuration shall use the selected exam's own pattern or an explicit learner configuration. | P0 | Compare configurations across exams |
 | SRS-MOCK-003 | TESCO Paid Internship (ETEA) shall use the documented default of 100 questions and 120 minutes, with weights 70/10/5/5/5/5. | P0 | Inspect TESCO mock setup |
-| SRS-MOCK-004 | Non-TESCO exams shall not silently inherit the TESCO default pattern. | P0 | Start another exam without a supplied pattern |
+| SRS-MOCK-004 | All non-TESCO exams, including ETEA Engineering, MDCAT, NUST NET, ECAT, NUMS, and others, shall not silently inherit the TESCO default pattern. | P0 | Start another exam without a supplied pattern |
 | SRS-MOCK-005 | The timer shall count down from the configured duration. | P0 | Observe timer over time |
 | SRS-MOCK-006 | The system shall allow submission before time expires. | P0 | Submit early |
 | SRS-MOCK-007 | The system shall handle unanswered questions according to the exam's explicit scoring rules. | P0 | Submit with unanswered questions |
@@ -168,7 +182,7 @@ Priority: P0 = core/release-blocking; P1 = important; P2 = enhancement.
 | SRS-MOCK-011 | The learner shall be able to access their own mock attempt history. | P1 | Open history |
 | SRS-MOCK-012 | Mock loading, submission, and persistence errors shall be communicated clearly. | P0 | Simulate failed requests |
 
-### 3.7 Progress and mistake review
+### 3.8 Progress and mistake review
 
 | ID | Requirement | Priority | Verification |
 |---|---|---:|---|
@@ -178,7 +192,7 @@ Priority: P0 = core/release-blocking; P1 = important; P2 = enhancement.
 | SRS-PROG-004 | The system shall not display another learner's activity. | P0 | Attempt cross-user access |
 | SRS-PROG-005 | The learner shall be able to review saved incorrect answers where supported. | P1 | Inspect mistake list |
 
-### 3.8 AI study roadmap
+### 3.9 AI study roadmap
 
 | ID | Requirement | Priority | Verification |
 |---|---|---:|---|
@@ -189,7 +203,7 @@ Priority: P0 = core/release-blocking; P1 = important; P2 = enhancement.
 | SRS-AI-005 | The interface shall not claim recommendations are guaranteed or official. | P1 | Content review |
 | SRS-AI-006 | The application shall communicate when insufficient learner data limits personalization. | P1 | Generate for new learner |
 
-### 3.9 Settings and account actions
+### 3.10 Settings and account actions
 
 | ID | Requirement | Priority | Verification |
 |---|---|---:|---|
