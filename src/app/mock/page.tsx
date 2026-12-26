@@ -205,7 +205,7 @@ export default function Mock() {
       const token = await auth.currentUser.getIdToken();
       const response = await fetch('/api/mock', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ action: 'save', sessionId: session.sessionId, answers: nextAnswers }),
+        body: JSON.stringify({ action: 'save', sessionId: session.sessionId, answers: nextAnswers, revision: Date.now() }),
       });
       if (response.status === 409) { void submit(true); return; }
       if (!response.ok) throw new Error('Your latest answer could not be saved. Check your connection.');
