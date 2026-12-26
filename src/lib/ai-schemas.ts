@@ -29,14 +29,15 @@ export const roadmapPlanSchema = z.object({
 
 export const patternProposalContentSchema = z.object({
   examName: z.string().min(2).max(200),
-  cycle: z.string().min(1).max(80),
-  questionCount: z.number().int().min(1).max(300),
-  durationMinutes: z.number().min(1).max(600),
+  cycle: z.string().min(1).max(80).nullable(),
+  effectiveDate: z.string().max(80).nullable(),
+  questionCount: z.number().int().min(1).max(300).nullable(),
+  durationMinutes: z.number().min(1).max(600).nullable(),
   weights: z.record(z.string(), z.number().min(0).max(100)),
-  correctMarks: z.number().min(0.1).max(20),
-  negativeMarking: z.number().min(0).max(10),
-  unansweredPolicy: z.enum(['zero', 'penalty']),
-  unansweredPenalty: z.number().min(0).max(10).default(0),
+  correctMarks: z.number().min(0.1).max(20).nullable(),
+  negativeMarking: z.number().min(0).max(10).nullable(),
+  unansweredPolicy: z.enum(['zero', 'penalty']).nullable(),
+  unansweredPenalty: z.number().min(0).max(10).nullable(),
   sourceNotes: z.string().max(2000).default(''),
   confidence: z.number().min(0).max(1),
 });
