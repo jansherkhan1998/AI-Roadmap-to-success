@@ -1,10 +1,10 @@
 # Product Requirements Document (PRD)
 
-## Roadmap to Success — AI Exam Preparation Platform
+## AI-Roadmap-to-success — Pakistan Exam Preparation Platform
 
 | Field | Value |
 |---|---|
-| Product | Roadmap to Success |
+| Product | AI-Roadmap-to-success |
 | Repository | `jansherkhan1998/AI-Roadmap-to-success` |
 | Document version | 1.1 |
 | Status | Product baseline; implementation and production acceptance are tracked separately |
@@ -16,7 +16,7 @@
 
 ## 1. Product overview
 
-Roadmap to Success is a mobile-first AI-assisted exam preparation platform for learners preparing for competitive recruitment, university-entry, and professional examinations. It brings exam selection, study resources, MCQ practice, timed mock tests, mistake review, progress tracking, and AI-assisted preparation into one application.
+AI-Roadmap-to-success is a mobile-first AI-assisted preparation platform for learners preparing for Pakistan's university-entry, medical, engineering, and recruitment examinations, with particular attention to Khyber Pakhtunkhwa (KPK). It brings exam selection, exam-specific syllabus and study resources, MCQ practice, timed mock tests, mistake review, progress tracking, and AI-assisted preparation into one application.
 
 The product is multi-exam by design. Each exam must have its own subject catalogue and assessment rules. The TESCO Paid Internship (ETEA) configuration must never be silently applied to another examination.
 
@@ -26,7 +26,7 @@ Learners commonly rely on disconnected notes, PDFs, question banks, websites, an
 
 ## 3. Product vision and principles
 
-**Vision:** Make structured, personalized exam preparation accessible from one simple application.
+**Vision:** Make structured, personalized preparation for Pakistan's major entrance and recruitment examinations accessible from one application, with especially useful coverage for KPK learners.
 
 Principles:
 1. Exam-specific configuration and content.
@@ -38,17 +38,19 @@ Principles:
 
 ## 4. Target users
 
-- Recruitment and public-sector examination candidates, including TESCO Paid Internship (ETEA) candidates.
-- University-entry candidates preparing for exams such as MDCAT, ECAT, NUMS, NUST NET, FAST, or NTS NAT.
+- University-entry candidates preparing for NUST NET, FAST-NUCES, GIKI, PIEAS, NTS NAT, and other university admission tests.
+- Medical and dental candidates preparing for MDCAT, NUMS, KMU-CAT, and other relevant admission tests.
+- Engineering candidates preparing for ETEA Engineering (KPK), ECAT/UET, and other engineering admission tests.
+- Recruitment and public-sector candidates preparing for TESCO Paid Internship (ETEA), other ETEA recruitment tests, KPPSC, and other relevant tests.
 - Returning learners who want to resume preparation, review mistakes, and inspect previous attempts.
 
-The named examinations are examples of intended catalogue coverage; their inclusion does not imply that each currently has complete verified content or a fully configured exam pattern.
+The named examinations define the intended product coverage and catalogue roadmap; their inclusion does not imply that each currently has complete verified content or a fully configured exam pattern. The catalogue must remain extensible for additional Pakistani universities, provincial testing agencies, and recruitment bodies.
 
 ## 5. Goals
 
 - Support account creation, sign-in, sign-out, and onboarding.
 - Save each learner's profile, target exam, target date, and daily MCQ goal.
-- Support multiple exam catalogues with independent subjects, topics, and test patterns.
+- Support a broad, extensible catalogue of Pakistan entrance and recruitment examinations, with independent syllabi, subjects, topics, question banks, timing, scoring, and test patterns.
 - Provide study material access and learner completion tracking.
 - Provide MCQ practice from available question-bank content and supported AI generation.
 - Provide timed mock examinations and save attempt history.
@@ -117,15 +119,26 @@ Priorities: P0 = core/release-blocking; P1 = important; P2 = later enhancement.
 | PR-018 | Key workflows show useful loading, empty, success, and error states. | P0 |
 | PR-019 | The web application supports responsive layouts and PWA installation on supported browsers. | P1 |
 
-## 10. Exam configuration rules
+## 10. Pakistan exam catalogue and configuration rules
 
-- Exam metadata and optional default patterns are stored in the shared exam catalogue.
-- Subjects and topics must be associated with the correct exam.
-- TESCO Paid Internship (ETEA) is configured for 100 questions and 120 minutes, with subject weights 70/10/5/5/5/5.
-- The TESCO blueprint applies only to TESCO.
-- Other exams must use their own explicitly supplied exam documents or per-test configuration.
+The catalogue must support, at minimum, these examination families:
+
+| Family | Initial examples | Notes |
+|---|---|---|
+| University entry | NUST NET, FAST-NUCES, GIKI, PIEAS, NTS NAT, university-specific tests | Each university/test may have its own syllabus, sections, and scoring |
+| Medical/dental | MDCAT, NUMS, KMU-CAT, other provincial/university tests | Keep national and university/provincial tests distinct |
+| Engineering | ETEA Engineering (KPK), ECAT/UET, other engineering entry tests | ETEA Engineering is not the TESCO recruitment test |
+| Recruitment/public sector | TESCO Paid Internship (ETEA), other ETEA recruitment tests, KPPSC and other agencies | Recruitment tests must have their own role/post-specific syllabus and pattern |
+
+Rules:
+- Every examination must have a unique, stable catalogue identity and its own subjects, topics, syllabus version, question bank, study resources, duration, question count, section distribution, scoring, negative-marking policy, and unanswered-question policy where applicable.
+- **TESCO Paid Internship (ETEA recruitment test)** and **ETEA Engineering admission test** are separate exams. Never combine their content or configuration because both may involve ETEA.
+- TESCO Paid Internship (ETEA) retains the documented default of 100 questions, 120 minutes, and section weights 70/10/5/5/5/5. This default applies only to that exam.
+- Do not hardcode patterns for MDCAT, NUST NET, ETEA Engineering, ECAT, NUMS, or any other exam based on assumptions. Verify each cycle's latest official prospectus, notification, or testing-agency instructions before activating a pattern.
+- Store the source URL/document, applicable admission/recruitment cycle, verification date, and reviewer/status for each published syllabus or exam pattern.
+- Support multiple versions over time. A pattern update for a new cycle must not alter historical attempt snapshots.
 - A learner's custom mock configuration is stored with the attempt and must not overwrite shared exam defaults.
-- Scoring, negative marking, unanswered-question rules, and duration must be explicit for each exam; do not assume one universal rule.
+- Where official information is unavailable or not yet reviewed, label the configuration provisional and tell the learner rather than presenting it as official.
 
 ## 11. AI and content requirements
 
@@ -235,3 +248,4 @@ These are repository-documented caveats, not a fresh independent audit of the li
 |---|---|---|
 | 1.0 | 20 Dec 2026 | Initial product requirements baseline |
 | 1.1 | 26 Dec 2026 | Reconciled with repository README, application areas, Firestore paths, technology stack, and documented production limitations |
+| 1.2 | 26 Dec 2026 | Expanded product scope to Pakistan entrance/recruitment exams with KPK priority; clarified separate ETEA Engineering and TESCO recruitment tracks and cycle-specific pattern verification |
