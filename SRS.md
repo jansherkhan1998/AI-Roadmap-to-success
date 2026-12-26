@@ -189,6 +189,25 @@ These are separate catalogue branches. A test must not appear in both branches u
 | SRS-PRAC-011 | Incorrect answers shall be available in the learner's mistake bank. | P1 | Submit incorrect answer and inspect mistake bank |
 | SRS-PRAC-012 | Empty question results, provider failures, and save failures shall not crash the page or show false success. | P0 | Simulate each failure |
 
+
+
+### 3.5A AI-assisted exam-pattern discovery and customization
+
+| ID | Requirement | Priority | Verification |
+|---|---|---:|---|
+| SRS-PAT-001 | For a selected exam, the system shall let the learner request discovery of the latest applicable test pattern. | P1 | Request lookup for a named exam and cycle |
+| SRS-PAT-002 | Pattern discovery shall retrieve current evidence through a server-side search/retrieval integration; Groq shall extract/structure the evidence and shall not be assumed to browse the web by itself. | P0 | Inspect backend flow and retrieved source records |
+| SRS-PAT-003 | The proposed pattern shall include exam identity, cycle/effective date, question count, duration, sections/distribution, scoring, negative marking, unanswered policy, source references, retrieval timestamp, and verification status where available. | P0 | Inspect complete proposal against source |
+| SRS-PAT-004 | The system shall display the proposed pattern and ask the learner whether it is correct, with explicit Correct and Incorrect actions, before applying it. | P0 | Verify no pattern is applied before confirmation |
+| SRS-PAT-005 | Selecting Correct shall validate and save the proposal as the learner's active configuration for the relevant preparation flow. | P0 | Confirm and inspect selected configuration |
+| SRS-PAT-006 | Selecting Incorrect shall not apply the proposal; the learner shall be able to edit/customize it or request another lookup. | P0 | Reject proposal and verify no change |
+| SRS-PAT-007 | Learners shall be able to manually customize supported pattern fields without changing the shared exam catalogue default or another learner's configuration. | P0 | Customize as two users and compare shared defaults |
+| SRS-PAT-008 | The system shall distinguish official-source verified, AI-extracted pending confirmation, learner-confirmed but unverified, and manually customized configurations. | P0 | Test each status and its visible label |
+| SRS-PAT-009 | Learner confirmation alone shall not upgrade an unverified pattern to official-source verified. | P0 | Accept an unsupported proposal and inspect status |
+| SRS-PAT-010 | A newly discovered pattern shall not silently replace an existing active configuration; the learner shall review and confirm the change. | P0 | Simulate a new cycle/pattern version |
+| SRS-PAT-011 | Every mock attempt shall retain an immutable snapshot of the exact pattern/configuration used. | P0 | Update pattern and inspect historical attempt |
+| SRS-PAT-012 | Lookup failures, stale/missing sources, malformed AI output, and provider limits shall be handled without fabricating a pattern or source; manual configuration shall remain available. | P0 | Simulate each failure condition |
+
 ### 3.7 Mock examinations
 
 | ID | Requirement | Priority | Verification |
@@ -360,7 +379,7 @@ For each test, retain:
 | PRD area | SRS requirement groups |
 |---|---|
 | Authentication and onboarding | SRS-AUTH, SRS-PROF |
-| Exam catalogue and rules | SRS-EXAM, SRS-MOCK |
+| Exam catalogue and rules | SRS-EXAM, SRS-PAT, SRS-MOCK |
 | Study | SRS-STUDY |
 | Practice | SRS-PRAC |
 | Mock | SRS-MOCK |
@@ -385,3 +404,4 @@ These are not silently assumed to be complete:
 |---|---|---|
 | 1.0 | 26 Dec 2026 | Initial SRS derived from repository README, existing PRD, and confirmed product scope |
 | 1.1 | 26 Dec 2026 | Defined separate Entrance Test Preparation and Job & Recruitment Test Preparation branches and their initial named-test subcategories |
+| 1.2 | 26 Dec 2026 | Added testable requirements for AI-assisted current-pattern retrieval, learner confirmation/rejection, manual customization, source-status labels, and immutable attempt snapshots |
