@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 jobs:
-  unit-tests:
-    name: Unit tests
+  quality-checks:
+    name: Unit tests, lint, and production build
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -21,7 +21,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Update npm
+        run: npm install --global npm@11
       - name: Install dependencies
-        run: npm install --no-package-lock --no-audit --no-fund
+        run: npm install --no-audit --no-fund
       - name: Run unit tests
         run: npm test
+      - name: Run lint
+        run: npm run lint
+      - name: Run production build
+        run: npm run build
