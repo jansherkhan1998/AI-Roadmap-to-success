@@ -138,7 +138,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ proposal: record }, { status: 201 });
   } catch (error) {
     if (error instanceof PublicError) return NextResponse.json({ error: error.message }, { status: error.status });
-    console.error('Pattern discovery failed.', error instanceof Error ? error.message : 'unknown');
+    const message = error instanceof Error ? error.message : '';
+    if (message === 'UNAUTHENTICATED') return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 });
+    console.error('Pattern discovery failed.', message || 'unknown');
     return NextResponse.json({ error: 'Pattern discovery failed. No pattern was applied; you can retry or customize manually.' }, { status: 500 });
   }
 }
