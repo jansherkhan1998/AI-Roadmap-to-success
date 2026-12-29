@@ -5,6 +5,7 @@ import { onAuthStateChanged, type User } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { getExamCatalog, type Exam } from '@/lib/catalog';
+import ExamSelector from '@/components/ExamSelector';
 
 export default function Setup() {
   const router = useRouter();
@@ -64,7 +65,7 @@ export default function Setup() {
   return <main className="mx-auto max-w-xl px-4 py-12"><section className="card"><p className="text-xs font-bold text-brand">ACCOUNT SETUP</p><h1 className="mt-2 text-2xl font-bold">Personalize your preparation</h1>
     <form className="mt-6 space-y-4" onSubmit={save}>
       <div><label className="label">Full name</label><input className="input" required value={name} onChange={(event) => setName(event.target.value)} /></div>
-      <div><label className="label">Target exam</label><select className="input" required disabled={loading || exams.length === 0} value={exam} onChange={(event) => setExam(event.target.value)}><option value="" disabled>{loading ? 'Loading exams…' : 'Select your target exam'}</option>{exams.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}</select>{!loading && exams.length === 0 && <p className="mt-1 text-sm text-red-600">No exams are available. Please refresh and try again.</p>}</div>
+      <ExamSelector exams={exams} value={exam} onChange={setExam} label="Target exam" id="setup-exam" />
       <div><label className="label">Target exam date</label><input className="input" type="date" min={new Date().toISOString().slice(0,10)} value={date} onChange={(event) => setDate(event.target.value)} /></div>
       <div><label className="label">Daily MCQ goal</label><input className="input" type="number" min="1" max="500" required value={goal} onChange={(event) => setGoal(Number(event.target.value))} /></div>
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-300">{error}</p>}

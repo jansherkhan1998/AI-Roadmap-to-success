@@ -5,6 +5,7 @@ import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { useAuth } from '@/components/AuthProvider';
 import { auth, db } from '@/lib/firebase';
 import { getExamCatalog, type Exam } from '@/lib/catalog';
+import ExamSelector from '@/components/ExamSelector';
 
 type Question = { id: string; examId: string; subjectId: string; subjectName?: string; prompt: string; options: string[]; answerIndex?: number; explanation?: string; generated?: boolean };
 type GeneratedQuestion = { subjectId?: string; prompt: string; options: string[]; answerIndex: number; explanation: string };
@@ -60,6 +61,7 @@ export default function Practice() {
       const token = await auth.currentUser.getIdToken();
       const params = new URLSearchParams({ examId, count });
       if (subjectId !== 'all') params.set('subjectId', subjectId);
+      if (difficulty !== 'mixed') params.set('difficulty', difficulty);
       const response = await fetch('/api/questions?' + params, { headers: { Authorization: 'Bearer ' + token } });
       const data = await response.json() as { questions?: Omit<Question, 'answerIndex' | 'explanation'>[]; error?: string };
       if (!response.ok) throw new Error(data.error || 'Unable to load question bank.');
@@ -79,9 +81,9 @@ export default function Practice() {
       const topics = subject?.topics || subjects.flatMap((item) => item.topics || []);
       const prompt = 'Return valid JSON only with a top-level questions array of exactly ' + count + ' MCQs. Each item must have subjectId, prompt, exactly four distinct options, answerIndex (0-3), and a concise explanation. Exam: ' + (exam?.name || examId) + '. Subject: ' + (subject?.name || 'all available subjects') + '. Syllabus topics: ' + topics.join('; ') + '. Difficulty: ' + difficulty + '. Ensure one unambiguous correct answer. Do not copy copyrighted past-paper questions or claim questions are official or verified.';
       const response = await fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ task: 'mcq', prompt }) });
-      const data = await response.json() as { content?: string; error?: string };
+      const data = await response.json() as { data?: { questions?: GeneratedQuestion[] }; error?: string };
       if (!response.ok) throw new Error(data.error || 'AI generation failed.');
-      const parsed = JSON.parse(data.content || '{}') as { questions?: GeneratedQuestion[] };
+      const parsed = data.data || { questions: [] };
       const valid = (parsed.questions || []).filter((q) => q && typeof q.prompt === 'string' && q.prompt.trim() && Array.isArray(q.options) && q.options.length === 4 && q.options.every((v) => typeof v === 'string' && v.trim()) && new Set(q.options).size === 4 && Number.isInteger(q.answerIndex) && q.answerIndex >= 0 && q.answerIndex < 4)
         .slice(0, Number(count)).map((q, i) => ({ ...q, subjectId: q.subjectId || (subjectId === 'all' ? 'mixed' : subjectId), id: 'ai-' + Date.now() + '-' + i, examId, generated: true }));
       if (!valid.length) throw new Error('The AI response did not contain valid MCQs. Please try again.');
@@ -142,7 +144,7 @@ export default function Practice() {
     <section className="card space-y-4">
       <div><h2 className="text-lg font-semibold">Set up your practice</h2><p className="text-sm text-slate-500">Choose what you want to work on today.</p></div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <div><label className="label" htmlFor="practice-exam">Target exam</label><select id="practice-exam" className="input" value={examId} disabled={busy} onChange={(e) => { setExamId(e.target.value); setSubjectId('all'); clearSession(); }}>{exams.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
+        <ExamSelector exams={exams} value={examId} onChange={(next) => { setExamId(next); setSubjectId('all'); clearSession(); }} label="Practice exam" id="practice-exam" />
         <div><label className="label" htmlFor="practice-subject">Subject</label><select id="practice-subject" className="input" value={subjectId} disabled={busy} onChange={(e) => { setSubjectId(e.target.value); clearSession(); }}><option value="all">All available subjects</option>{subjects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
         <div><label className="label" htmlFor="practice-count">Question count</label><select id="practice-count" className="input" value={count} disabled={busy} onChange={(e) => setCount(e.target.value)}><option value="5">5 questions</option><option value="10">10 questions</option><option value="15">15 questions</option><option value="20">20 questions</option></select></div>
         <div><label className="label" htmlFor="practice-difficulty">AI question difficulty</label><select id="practice-difficulty" className="input" value={difficulty} disabled={busy} onChange={(e) => setDifficulty(e.target.value as Difficulty)}><option value="mixed">Mixed</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>

@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
 
-const OPEN_ROUTES = ['/login', '/signup', '/setup'];
+const OPEN_ROUTES = ['/', '/login', '/signup', '/setup'];
 
 export default function RouteGuard({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -14,21 +14,12 @@ export default function RouteGuard({ children }: { children: React.ReactNode }) 
 
   useEffect(() => {
     if (loading) return;
-
-    if (!user && !isOpenRoute) {
-      router.replace('/login');
-    } else if (user && (path === '/login' || path === '/signup')) {
-      router.replace('/dashboard');
-    }
+    if (!user && !isOpenRoute) router.replace('/login');
+    else if (user && (path === '/login' || path === '/signup')) router.replace('/dashboard');
   }, [user, loading, isOpenRoute, path, router]);
 
-  if (loading || (!user && !isOpenRoute)) {
-    return (
-      <div className="grid min-h-screen place-items-center text-sm text-slate-500">
-        Loading your workspace…
-      </div>
-    );
+  if (loading && !isOpenRoute || (!user && !isOpenRoute)) {
+    return <div className="grid min-h-screen place-items-center text-sm text-slate-500">Loading your workspace…</div>;
   }
-
   return <>{children}</>;
 }

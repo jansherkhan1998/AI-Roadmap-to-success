@@ -22,8 +22,19 @@ export async function POST(request: NextRequest) {
     const db = adminDb();
     const userRef = db.collection('users').doc(decoded.uid);
 
-    // Remove the user's document and every nested subcollection before deleting
-    // the Auth identity. This covers attempts, mistakes and materialProgress.
+    // User-owned documents also exist in top-level collections. Remove those
+    // records explicitly; recursiveDelete(userRef) cannot reach them.
+    const [proposalSnapshot, mockSessionSnapshot] = await Promise.all([
+      db.collection('patternProposals').where('ownerUid', '==', decoded.uid).get(),
+      db.collection('mockSessions').where('ownerUid', '==', decoded.uid).get(),
+    ]);
+    await Promise.all([
+      ...proposalSnapshot.docs.map((document) => db.recursiveDelete(document.ref)),
+      ...mockSessionSnapshot.docs.map((document) => db.recursiveDelete(document.ref)),
+    ]);
+
+    // Remove the user's document and every nested subcollection (attempts,
+    // mistakes, patternConfigs and materialProgress) before deleting Auth.
     await db.recursiveDelete(userRef);
     await adminAuth.deleteUser(decoded.uid);
 
